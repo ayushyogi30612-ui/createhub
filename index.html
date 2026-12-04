@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CreateHub — AI design studio</title>
+<style>
+:root{--bg:#0b0912;--panel:#171322;--panel2:#211a31;--purple:#9868f4;--pink:#d69aff;--muted:#b9afca;--white:#faf7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#39205b 0,transparent 40%),var(--bg);color:var(--white);font:15px/1.55 Inter,system-ui,Arial}
+header{height:74px;display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,20px);border-bottom:1px solid #30263e;position:sticky;top:0;background:#0d0a14ed;backdrop-filter:blur(14px);z-index:4}
+.brand{font-size:24px;font-weight:900;letter-spacing:-1px}.brand span{color:var(--pink)}nav a{color:var(--muted);text-decoration:none;margin:0 12px;font-size:14px}
+.wrap{width:min(1120px,90vw);margin:auto}.btn{display:inline-block;border:0;border-radius:12px;padding:12px 19px;background:linear-gradient(100deg,#8050e6,#b56cf0);color:white;font-weight:750;cursor:pointer;text-decoration:none}.btn.alt{background:#2b2239;border:1px solid #58436f}.hero{text-align:center;padding:76px 0 45px}.eyebrow{color:#d4b7ff;text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:800}h1{font-size:clamp(40px,7vw,70px);line-height:1.03;letter-spacing:-2px;margin:15px 0}h1 span{background:linear-gradient(90deg,#b18aff,#f0b9ff);-webkit-background-clip:text;color:transparent}.lead{max-width:650px;color:var(--muted);margin:0 auto 26px}.section-title{margin:38px 0 16px;font-size:27px;letter-spacing:-.6px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:linear-gradient(145deg,var(--panel),#120f1b);border:1px solid #3a2c4d;border-radius:20px;padding:23px;box-shadow:0 18px 50px #0003}.card h2{margin:4px 0}.muted{color:var(--muted);font-size:13px}.symbol{font-size:27px;color:#d2b0ff}label{display:block;color:#ded3ed;font-size:13px;margin:14px 0 6px}input,textarea,select{width:100%;padding:12px;background:#0f0c17;border:1px solid #4a3a5e;border-radius:10px;color:white;font:inherit}textarea{min-height:92px;resize:vertical}.preview{margin-top:14px;min-height:170px;background:#0c0a12;border:1px dashed #614c7b;border-radius:14px;display:grid;place-items:center;padding:15px}.preview svg{max-width:100%;max-height:170px}.output{white-space:pre-wrap;background:#0d0a13;border:1px dashed #604b79;border-radius:12px;padding:15px;margin-top:14px;min-height:90px}.price{font-size:44px;font-weight:900;letter-spacing:-1px}.price small{font-size:14px;color:var(--muted);font-weight:500;letter-spacing:0}.pill{display:inline-block;padding:5px 10px;border-radius:30px;background:#302044;color:#dfc7ff;font-size:11px;font-weight:800}.notice{margin-top:16px;background:#2b2112;border:1px solid #71542b;color:#ffe0a3;padding:13px;border-radius:12px;font-size:13px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.step{background:#1b1527;border:1px solid #382b49;border-radius:14px;padding:16px}.step b{display:block;margin-bottom:5px}footer{padding:36px 0;text-align:center;color:var(--muted);font-size:12px}.hidden{display:none}
+@media(max-width:720px){nav{display:none}.grid,.steps{grid-template-columns:1fr}.hero{padding-top:54px}}
+</style>
+</head>
+<body>
+<header><div class="brand">Create<span>Hub</span></div><nav><a href="#tools">Tools</a><a href="#pricing">Pricing</a><a href="#how">How it works</a></nav><a class="btn alt" href="#pricing">Get Premium</a></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">Create · Design · Download</div><h1>Make your ideas<br><span>look exceptional.</span></h1><p class="lead">Create logo concepts and professional letter drafts in one simple workspace. Create original AI logo artwork and polished letter drafts in one simple workspace.</p><a class="btn" href="#tools">Explore tools</a></section>
+<h2 class="section-title" id="tools">Creative tools</h2>
+<div class="grid">
+<section class="card"><div class="symbol">✦</div><h2>Logo Studio</h2><p class="muted">Generate a real AI logo artwork and download it as a PNG file.</p>
+<label for="brand">Brand name</label><input id="brand" maxlength="26" placeholder="e.g. Nova Studio">
+<label for="tagline">Tagline (optional)</label><input id="tagline" maxlength="45" placeholder="Ideas into reality">
+<label for="logoStyle">Logo style</label><select id="logoStyle"><option value="orbit">Orbit</option><option value="monogram">Monogram</option><option value="badge">Badge</option></select>
+<label for="logoColor">Accent colour</label><select id="logoColor"><option value="#b58aff">Purple</option><option value="#65d6c2">Mint</option><option value="#ffbd70">Amber</option><option value="#ff83b7">Rose</option><option value="#80b7ff">Blue</option></select>
+<button class="btn" onclick="generateLogo()">Generate AI logo</button>
+<div class="preview" id="logoPreview"><span class="muted">Your AI logo will appear here</span></div>
+<button class="btn alt hidden" id="downloadLogo" onclick="downloadLogo()">Download SVG</button>
+</section>
+<section class="card"><div class="symbol">▤</div><h2>Letter Studio</h2><p class="muted">Generate a complete AI-written letter draft, edit it, and download as a text file.</p>
+<label for="letterType">Letter type</label><select id="letterType"><option>Formal application</option><option>Leave application</option><option>Business letter</option><option>Request letter</option><option>Complaint letter</option></select>
+<label for="recipient">Recipient</label><input id="recipient" placeholder="The Branch Manager">
+<label for="subject">Subject</label><input id="subject" placeholder="Request for account statement">
+<label for="details">Details to include</label><textarea id="details" placeholder="Write the important facts and what you are requesting..."></textarea>
+<label for="sender">Your name</label><input id="sender" placeholder="Your name">
+<button class="btn" onclick="generateLetter()">Generate AI letter</button>
+<textarea id="letterOutput" style="margin-top:14px;min-height:230px" placeholder="Your AI-written letter will appear here..."></textarea>
+<button class="btn alt" onclick="downloadLetter()">Download letter</button>
+</section></div>
+<h2 class="section-title" id="pricing">Simple pricing</h2>
+<section class="card"><span class="pill">INTRODUCTORY OFFER</span><h2 style="margin-top:12px">CreateHub Premium</h2><div class="price">₹29 <small>for the first 15 days</small></div><p class="muted">All available tools included during the introductory period.</p><hr style="border-color:#3b2d4d;margin:22px 0"><div class="price">₹499 <small>every 15 days after the introductory period</small></div><p class="muted">Recurring billing must be separately and clearly authorised by the customer. Show the next charge date, amount, cancellation method and terms before consent.</p><button class="btn" onclick="showPayment()">Continue</button><div class="notice" id="paymentNotice">Demo mode: payments are not connected and this page will not collect or charge money. AI generation requires a Netlify deployment with server functions and an adult-managed API account/key. Never collect card details directly on this website.</div></section>
+<h2 class="section-title" id="how">How it works</h2><div class="steps"><div class="step"><b>1. Choose a tool</b><span class="muted">Open Logo Studio or Letter Studio.</span></div><div class="step"><b>2. Create and review</b><span class="muted">Generate a concept or letter draft, then edit it.</span></div><div class="step"><b>3. Download</b><span class="muted">Download your draft from this demo.</span></div></div>
+</main><footer>© 2026 CreateHub · AI integration starter · Add Privacy Policy, Terms, Refund Policy and Contact details before launch.</footer>
+<script>
+let currentImageUrl='';
+function safeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function setBusy(button,busy,label){if(busy){button.dataset.oldText=button.textContent;button.disabled=true;button.textContent=label||'Please wait...'}else{button.disabled=false;button.textContent=button.dataset.oldText||button.textContent}}
+async function postJson(path,payload){
+ const res=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+ let data={};try{data=await res.json()}catch{}
+ if(!res.ok)throw new Error(data.error||'Request failed. Please try again.');
+ return data;
+}
+async function generateLogo(){
+ const button=document.querySelector('#logoPreview').previousElementSibling;
+ const name=document.getElementById('brand').value.trim(),tag=document.getElementById('tagline').value.trim(),style=document.getElementById('logoStyle').value,color=document.getElementById('logoColor').value;
+ if(!name){alert('Please enter a brand name.');return}
+ setBusy(button,true,'Creating AI logo...');
+ const preview=document.getElementById('logoPreview');preview.innerHTML='<span class="muted">AI is creating your logo. This can take a little while...</span>';
+ try{
+  const data=await postJson('/.netlify/functions/logo',{brandName:name,tagline:tag,style,accentColor:color});
+  currentImageUrl='data:image/png;base64,'+data.image;
+  preview.innerHTML=`<div style="width:100%;display:grid;gap:10px;justify-items:center"><img alt="AI generated logo artwork" src="${currentImageUrl}" style="max-width:100%;max-height:230px;object-fit:contain;border-radius:10px"><strong style="font-size:22px;letter-spacing:.5px">${safeText(name)}</strong>${tag?`<span class="muted">${safeText(tag)}</span>`:''}</div>`;
+  document.getElementById('downloadLogo').classList.remove('hidden');
+ }catch(e){preview.innerHTML=`<span style="color:#ffb3b3">${safeText(e.message)}</span>`}
+ finally{setBusy(button,false)}
+}
+function downloadBlob(content,type,name){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function downloadLogo(){if(!currentImageUrl)return;const a=document.createElement('a');a.href=currentImageUrl;a.download='createhub-ai-logo.png';a.click()}
+async function generateLetter(){
+ const button=document.querySelector('#letterOutput').previousElementSibling;
+ const type=document.getElementById('letterType').value,to=document.getElementById('recipient').value.trim(),sub=document.getElementById('subject').value.trim(),details=document.getElementById('details').value.trim(),sender=document.getElementById('sender').value.trim();
+ if(!details){alert('Please enter the details for your letter.');return}
+ setBusy(button,true,'Writing your letter...');
+ const output=document.getElementById('letterOutput');output.value='AI is preparing your letter. Please wait...';
+ try{
+  const data=await postJson('/.netlify/functions/letter',{type,recipient:to,subject:sub,details,sender});
+  output.value=data.letter;
+ }catch(e){output.value='Could not generate the letter. '+e.message}
+ finally{setBusy(button,false)}
+}
+function downloadLetter(){const v=document.getElementById('letterOutput').value;if(!v.trim()||v.startsWith('AI is preparing')){alert('Generate a letter first.');return}downloadBlob(v,'text/plain;charset=utf-8','createhub-letter.txt')}
+function showPayment(){document.getElementById('paymentNotice').scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('paymentNotice').textContent='Demo only: no payment is collected. Do not enable subscriptions until a secure backend, provider approval, clear recurring-payment consent, cancellation flow and policies are ready.'}
+</script>
+</body></html>
