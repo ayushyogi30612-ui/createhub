@@ -1,0 +1,38 @@
+const crypto = require("crypto");
+const { db, json } = require("./_lib");
+
+// Razorpay event -> hamara status
+const STATUS = {
+  "subscription.authenticated": "authenticated",
+  "subscription.activated": "active",
+  "subscription.charged": "active",
+  "subscription.pending": "past_due",
+  "subscription.halted": "halted",
+  "subscription.cancelled": "cancelled",
+  "subscription.completed": "completed",
+};
+
+exports.handler = async (event) => {
+  // Raw body se signature check (JSON parse se pehle)
+  const signature = event.headers["x-razorpay-signature"];
+  const expected = crypto
+    .createHmac("sha256", process.env.RAZORPAY_WEBHOOK_SECRET)
+    .update(event.body)
+    .digest("hex");
+
+  if (signature !== expected) return json(400, { error: "Bad signature" });
+
+  const payload = JSON.parse(event.body);
+  const status = STATUS[payload.event];
+  const sub = payload.payload?.subscription?.entity;
+  if (!status || !sub) return json(200, { ignored: true });
+
+  const uid = sub.notes?.uid;
+  if (!uid) return json(200, { ignored: "no uid" });
+
+  const update = { id: sub.id, status };
+  if (sub.current_end) update.currentEnd = sub.current_end;
+
+  await db.doc(`users/${uid}`).set({ subscription: update }, { merge: true });
+  return json(200, { ok: true });
+};
