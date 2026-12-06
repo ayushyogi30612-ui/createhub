@@ -1,4 +1,18 @@
+
 import Razorpay from "razorpay";
+import admin from "firebase-admin";
+
+function getFirebaseAdmin() {
+  if (admin.apps.length) return admin.app();
+
+  const serviceAccount = JSON.parse(
+    process.env.FIREBASE_SERVICE_ACCOUNT
+  );
+
+  return admin.initializeApp({
+    credential: admin.credential.cert(serviceAccount),
+  });
+}
 
 export const handler = async (event) => {
   if (event.httpMethod !== "POST") {
@@ -9,17 +23,23 @@ export const handler = async (event) => {
   }
 
   try {
-    const { amount, receipt } = JSON.parse(event.body || "{}");
+    const token = event.headers.authorization?.replace(/^Bearer\s+/i, "");
 
-    if (!Number.isInteger(amount) || amount < 100) {
+    if (!token) {
       return {
-        statusCode: 400,
-        body: JSON.stringify({ error: "Invalid amount" }),
+        statusCode: 401,
+        body: JSON.stringify({ error: "Login required" }),
       };
     }
 
-    if (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET) {
-      throw new Error("Razorpay keys are not configured");
+    const app = getFirebaseAdmin();
+    await app.auth().verifyIdToken(token);
+
+    if (
+      !process.env.RAZORPAY_KEY_ID ||
+      !process.env.RAZORPAY_KEY_SECRET
+    ) {
+      throw new Error("Payment configuration missing");
     }
 
     const razorpay = new Razorpay({
@@ -28,9 +48,9 @@ export const handler = async (event) => {
     });
 
     const order = await razorpay.orders.create({
-      amount,
+      amount: 100,
       currency: "INR",
-      receipt: receipt || `createhub_${Date.now()}`,
+      receipt: `createhub_${Date.now()}`,
     });
 
     return {
@@ -40,6 +60,7 @@ export const handler = async (event) => {
         id: order.id,
         amount: order.amount,
         currency: order.currency,
+        key: process.env.RAZORPAY_KEY_ID,
       }),
     };
   } catch (error) {
