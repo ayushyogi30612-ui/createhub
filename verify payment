@@ -1,0 +1,41 @@
+const crypto = require("crypto");
+const { db, getUid, json } = require("./_lib");
+
+exports.handler = async (event) => {
+  if (event.httpMethod !== "POST") return json(405, { error: "POST only" });
+  try {
+    const uid = await getUid(event);
+    const {
+      razorpay_payment_id,
+      razorpay_subscription_id,
+      razorpay_signature,
+    } = JSON.parse(event.body || "{}");
+
+    // Subscription ke liye signature = HMAC(payment_id + "|" + subscription_id)
+    const expected = crypto
+      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+      .update(`${razorpay_payment_id}|${razorpay_subscription_id}`)
+      .digest("hex");
+
+    if (expected !== razorpay_signature) {
+      return json(400, { error: "Invalid signature" });
+    }
+
+    // Check karo ye subscription isi user ki hai
+    const snap = await db.doc(`users/${uid}`).get();
+    if (snap.data()?.subscription?.id !== razorpay_subscription_id) {
+      return json(403, { error: "Subscription mismatch" });
+    }
+
+    // Final access webhook se milega; yahan sirf mandate authenticated mark karo
+    await db.doc(`users/${uid}`).set(
+      { subscription: { status: "authenticated" } },
+      { merge: true }
+    );
+
+    return json(200, { ok: true });
+  } catch (e) {
+    console.error(e);
+    return json(500, { error: e.message });
+  }
+};
